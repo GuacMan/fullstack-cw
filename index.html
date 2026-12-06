@@ -43,6 +43,18 @@
       <section v-else>
         <h2>Shopping cart</h2>
         <p>Spaces in your cart: {{ cart.length }}</p>
+        <p v-if="cart.length === 0">Your cart is empty.</p>
+
+        <ul v-else>
+          <li v-for="lesson in cartLessons" v-bind:key="lesson.id">
+            {{ lesson.subject }} — Quantity: {{ countInCart(lesson.id) }}
+            <button type="button"
+                    v-on:click="removeFromCart(lesson)"
+                    v-bind:aria-label="'Remove one ' + lesson.subject + ' space'">
+              Remove one
+            </button>
+          </li>
+        </ul>
 
         <form v-on:submit.prevent="submitOrder">
           <p>
@@ -81,34 +93,17 @@
           phone: ''
         },
         lessons: [
-          {
-            id: 1,
-            subject: 'Maths',
-            location: 'Hendon',
-            price: 25,
-            spaces: 5,
-            icon: 'fas fa-calculator'
-          },
-          {
-            id: 2,
-            subject: 'Art',
-            location: 'Finchley',
-            price: 20,
-            spaces: 5,
-            icon: 'fas fa-paint-brush'
-          },
-          {
-            id: 3,
-            subject: 'Coding',
-            location: 'Colindale',
-            price: 30,
-            spaces: 5,
-            icon: 'fas fa-laptop-code'
-          }
+          { id: 1, subject: 'Maths', location: 'Hendon', price: 25, spaces: 5, icon: 'fas fa-calculator' },
+          { id: 2, subject: 'Art', location: 'Finchley', price: 20, spaces: 5, icon: 'fas fa-paint-brush' },
+          { id: 3, subject: 'Coding', location: 'Colindale', price: 30, spaces: 5, icon: 'fas fa-laptop-code' }
         ]
       },
 
       computed: {
+        cartLessons() {
+          return this.lessons.filter(lesson => this.countInCart(lesson.id) > 0);
+        },
+
         canCheckout() {
           return this.cart.length > 0 &&
                  this.order.name.length > 0 &&
@@ -126,6 +121,18 @@
 
           this.cart.push(lesson.id);
           lesson.spaces -= 1;
+        },
+
+        countInCart(lessonId) {
+          return this.cart.filter(id => id === lessonId).length;
+        },
+
+        removeFromCart(lesson) {
+          const index = this.cart.indexOf(lesson.id);
+          if (index === -1) return;
+
+          this.cart.splice(index, 1);
+          lesson.spaces += 1;
         },
 
         submitOrder() {
