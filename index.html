@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After School Classes</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>{{ sitename }}</h1>
+
+            <button type="button"
+                    @click="toggleCart"
+                    :disabled="numberOfItems === 0">
+                <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+                {{ displayCart ? "Back to lessons" : "Cart" }}
+                ({{ numberOfItems }})
+            </button>
+        </header>
+
+        <main>
+            <section v-if="!displayCart">
+                <h2>
+                    <i class="fa fa-calculator" aria-hidden="true"></i>
+                    {{ lesson.subject }}
+                </h2>
+                <p>Location: {{ lesson.location }}</p>
+                <p>Price: AED {{ lesson.price }}</p>
+                <p>Spaces available: {{ lesson.availability }}</p>
+
+                <button type="button"
+                        @click="addToCart"
+                        :disabled="!canAddToCart">
+                    Add to cart
+                </button>
+            </section>
+
+            <section v-else>
+                <h2>Checkout</h2>
+                <p>{{ lesson.subject }} — {{ numberOfItems }} space(s) in your cart.</p>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    sitename: "After School Classes",
+                    lesson: {
+                        id: 1001,
+                        subject: "Mathematics",
+                        location: "Dubai",
+                        price: 100,
+                        availability: 5
+                    },
+                    cart: [],
+                    displayCart: false
+                };
+            },
+
+            computed: {
+                canAddToCart() {
+                    return this.lesson.availability > 0;
+                },
+
+                numberOfItems() {
+                    return this.cart.length;
+                }
+            },
+
+            methods: {
+                addToCart() {
+                    if (!this.canAddToCart) return;
+
+                    this.cart.push(this.lesson.id);
+                    this.lesson.availability--;
+                },
+
+                toggleCart() {
+                    this.displayCart = !this.displayCart;
+                }
+            }
+        }).mount("#app");
+    </script>
+</body>
+</html>
