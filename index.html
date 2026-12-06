@@ -1,91 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>After School Classes</title>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>After-School Lessons</title>
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
 </head>
 <body>
-    <div id="app">
-        <header>
-            <h1>{{ sitename }}</h1>
+  <div id="app">
+    <header>
+      <h1>After-School Lessons</h1>
+      <button type="button"
+              v-on:click="showCart = !showCart"
+              v-bind:disabled="!showCart && cart.length === 0">
+        {{ showCart ? 'Back to lessons' : 'Cart (' + cart.length + ')' }}
+      </button>
+    </header>
 
-            <button type="button"
-                    @click="toggleCart"
-                    :disabled="numberOfItems === 0">
-                <i class="fa fa-shopping-cart" aria-hidden="true"></i>
-                {{ displayCart ? "Back to lessons" : "Cart" }}
-                ({{ numberOfItems }})
-            </button>
-        </header>
+    <main>
+      <section v-if="!showCart">
+        <h2>Available lessons</h2>
 
-        <main>
-            <section v-if="!displayCart">
-                <h2>
-                    <i class="fa fa-calculator" aria-hidden="true"></i>
-                    {{ lesson.subject }}
-                </h2>
-                <p>Location: {{ lesson.location }}</p>
-                <p>Price: AED {{ lesson.price }}</p>
-                <p>Spaces available: {{ lesson.availability }}</p>
+        <article v-for="lesson in lessons" v-bind:key="lesson.id">
+          <h3>
+            <i v-bind:class="lesson.icon" aria-hidden="true"></i>
+            {{ lesson.subject }}
+          </h3>
+          <p>Location: {{ lesson.location }}</p>
+          <p>Price: £{{ lesson.price }}</p>
+          <p>Spaces left: {{ lesson.spaces }}</p>
+          <button type="button"
+                  v-on:click="addToCart(lesson)"
+                  v-bind:disabled="!canAddToCart(lesson)">
+            Add to cart
+          </button>
+        </article>
+      </section>
 
-                <button type="button"
-                        @click="addToCart"
-                        :disabled="!canAddToCart">
-                    Add to cart
-                </button>
-            </section>
+      <section v-else>
+        <h2>Shopping cart</h2>
+        <p>Spaces in your cart: {{ cart.length }}</p>
+      </section>
+    </main>
+  </div>
 
-            <section v-else>
-                <h2>Checkout</h2>
-                <p>{{ lesson.subject }} — {{ numberOfItems }} space(s) in your cart.</p>
-            </section>
-        </main>
-    </div>
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        showCart: false,
+        cart: [],
+        lessons: [
+          { id: 1, subject: 'Maths', location: 'Hendon', price: 25, spaces: 5, icon: 'fas fa-calculator' },
+          { id: 2, subject: 'Art', location: 'Finchley', price: 20, spaces: 5, icon: 'fas fa-paint-brush' },
+          { id: 3, subject: 'Coding', location: 'Colindale', price: 30, spaces: 5, icon: 'fas fa-laptop-code' }
+        ]
+      },
+      methods: {
+        canAddToCart(lesson) {
+          return lesson.spaces > 0;
+        },
+        addToCart(lesson) {
+          if (!this.canAddToCart(lesson)) return;
 
-    <script>
-        Vue.createApp({
-            data() {
-                return {
-                    sitename: "After School Classes",
-                    lesson: {
-                        id: 1001,
-                        subject: "Mathematics",
-                        location: "Dubai",
-                        price: 100,
-                        availability: 5
-                    },
-                    cart: [],
-                    displayCart: false
-                };
-            },
-
-            computed: {
-                canAddToCart() {
-                    return this.lesson.availability > 0;
-                },
-
-                numberOfItems() {
-                    return this.cart.length;
-                }
-            },
-
-            methods: {
-                addToCart() {
-                    if (!this.canAddToCart) return;
-
-                    this.cart.push(this.lesson.id);
-                    this.lesson.availability--;
-                },
-
-                toggleCart() {
-                    this.displayCart = !this.displayCart;
-                }
-            }
-        }).mount("#app");
-    </script>
+          this.cart.push(lesson.id);
+          lesson.spaces -= 1;
+        }
+      }
+    });
+  </script>
 </body>
 </html>
