@@ -31,6 +31,7 @@
           <p>Location: {{ lesson.location }}</p>
           <p>Price: £{{ lesson.price }}</p>
           <p>Spaces left: {{ lesson.spaces }}</p>
+
           <button type="button"
                   v-on:click="addToCart(lesson)"
                   v-bind:disabled="!canAddToCart(lesson)">
@@ -42,6 +43,28 @@
       <section v-else>
         <h2>Shopping cart</h2>
         <p>Spaces in your cart: {{ cart.length }}</p>
+
+        <form v-on:submit.prevent="submitOrder">
+          <p>
+            <label for="customer-name">Name</label>
+            <input id="customer-name"
+                   type="text"
+                   v-model.trim="order.name"
+                   autocomplete="name">
+          </p>
+
+          <p>
+            <label for="customer-phone">Phone</label>
+            <input id="customer-phone"
+                   type="tel"
+                   v-model.trim="order.phone"
+                   autocomplete="tel">
+          </p>
+
+          <button type="submit" v-bind:disabled="!canCheckout">
+            Checkout
+          </button>
+        </form>
       </section>
     </main>
   </div>
@@ -49,24 +72,71 @@
   <script>
     new Vue({
       el: '#app',
+
       data: {
         showCart: false,
         cart: [],
+        order: {
+          name: '',
+          phone: ''
+        },
         lessons: [
-          { id: 1, subject: 'Maths', location: 'Hendon', price: 25, spaces: 5, icon: 'fas fa-calculator' },
-          { id: 2, subject: 'Art', location: 'Finchley', price: 20, spaces: 5, icon: 'fas fa-paint-brush' },
-          { id: 3, subject: 'Coding', location: 'Colindale', price: 30, spaces: 5, icon: 'fas fa-laptop-code' }
+          {
+            id: 1,
+            subject: 'Maths',
+            location: 'Hendon',
+            price: 25,
+            spaces: 5,
+            icon: 'fas fa-calculator'
+          },
+          {
+            id: 2,
+            subject: 'Art',
+            location: 'Finchley',
+            price: 20,
+            spaces: 5,
+            icon: 'fas fa-paint-brush'
+          },
+          {
+            id: 3,
+            subject: 'Coding',
+            location: 'Colindale',
+            price: 30,
+            spaces: 5,
+            icon: 'fas fa-laptop-code'
+          }
         ]
       },
+
+      computed: {
+        canCheckout() {
+          return this.cart.length > 0 &&
+                 this.order.name.length > 0 &&
+                 this.order.phone.length > 0;
+        }
+      },
+
       methods: {
         canAddToCart(lesson) {
           return lesson.spaces > 0;
         },
+
         addToCart(lesson) {
           if (!this.canAddToCart(lesson)) return;
 
           this.cart.push(lesson.id);
           lesson.spaces -= 1;
+        },
+
+        submitOrder() {
+          if (!this.canCheckout) return;
+
+          this.cart = [];
+          this.order.name = '';
+          this.order.phone = '';
+          this.showCart = false;
+
+          alert('Order confirmed!');
         }
       }
     });
