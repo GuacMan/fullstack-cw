@@ -23,7 +23,23 @@
       <section v-if="!showCart">
         <h2>Available lessons</h2>
 
-        <article v-for="lesson in lessons" v-bind:key="lesson.id">
+        <p>
+          <label for="sort-type">Sort by:</label>
+          <select id="sort-type" v-model="sortType">
+            <option value="subject">Subject</option>
+            <option value="location">Classroom</option>
+            <option value="price">Price</option>
+            <option value="spaces">Spaces</option>
+          </select>
+
+          <label for="sort-order">Order:</label>
+          <select id="sort-order" v-model="ascending">
+            <option v-bind:value="true">Ascending</option>
+            <option v-bind:value="false">Descending</option>
+          </select>
+        </p>
+
+        <article v-for="lesson in sortedLessons" v-bind:key="lesson.id">
           <h3>
             <i v-bind:class="lesson.icon" aria-hidden="true"></i>
             {{ lesson.subject }}
@@ -87,6 +103,8 @@
 
       data: {
         showCart: false,
+        sortType: 'price',
+        ascending: true,
         cart: [],
         order: {
           name: '',
@@ -107,6 +125,23 @@
       },
 
       computed: {
+        sortedLessons() {
+          const sorted = this.lessons.slice();
+          const field = this.sortType;
+
+          sorted.sort((a, b) => {
+            if (a[field] < b[field]) return -1;
+            if (a[field] > b[field]) return 1;
+            return 0;
+          });
+
+          if (!this.ascending) {
+            sorted.reverse();
+          }
+
+          return sorted;
+        },
+
         cartLessons() {
           return this.lessons.filter(lesson => this.countInCart(lesson.id) > 0);
         },
