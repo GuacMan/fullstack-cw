@@ -28,7 +28,7 @@
             <i v-bind:class="lesson.icon" aria-hidden="true"></i>
             {{ lesson.subject }}
           </h3>
-          <p>Location: {{ lesson.location }}</p>
+          <p>Classroom: {{ lesson.location }}</p>
           <p>Price: £{{ lesson.price }}</p>
           <p>Spaces left: {{ lesson.spaces }}</p>
 
@@ -56,7 +56,7 @@
           </li>
         </ul>
 
-        <form v-on:submit.prevent="submitOrder">
+        <form v-on:submit.prevent="checkout">
           <p>
             <label for="customer-name">Name</label>
             <input id="customer-name"
@@ -93,9 +93,16 @@
           phone: ''
         },
         lessons: [
-          { id: 1, subject: 'Maths', location: 'Hendon', price: 25, spaces: 5, icon: 'fas fa-calculator' },
-          { id: 2, subject: 'Art', location: 'Finchley', price: 20, spaces: 5, icon: 'fas fa-paint-brush' },
-          { id: 3, subject: 'Coding', location: 'Colindale', price: 30, spaces: 5, icon: 'fas fa-laptop-code' }
+          { id: 1, subject: 'Maths', location: '15-1-22', price: 25, spaces: 5, icon: 'fas fa-calculator' },
+          { id: 2, subject: 'Art', location: '17-2-9', price: 20, spaces: 5, icon: 'fas fa-paint-brush' },
+          { id: 3, subject: 'Coding', location: '16-1-14', price: 30, spaces: 5, icon: 'fas fa-laptop-code' },
+          { id: 4, subject: 'English', location: '15-2-4', price: 23, spaces: 5, icon: 'fas fa-book-open' },
+          { id: 5, subject: 'Science', location: '17-1-18', price: 28, spaces: 5, icon: 'fas fa-flask' },
+          { id: 6, subject: 'Music', location: '16-2-25', price: 26, spaces: 5, icon: 'fas fa-music' },
+          { id: 7, subject: 'Drama', location: '15-1-7', price: 22, spaces: 5, icon: 'fas fa-theater-masks' },
+          { id: 8, subject: 'Geography', location: '17-2-3', price: 21, spaces: 5, icon: 'fas fa-globe' },
+          { id: 9, subject: 'History', location: '16-1-11', price: 24, spaces: 5, icon: 'fas fa-landmark' },
+          { id: 10, subject: 'Robotics', location: '15-2-16', price: 32, spaces: 5, icon: 'fas fa-robot' }
         ]
       },
 
@@ -135,7 +142,7 @@
           lesson.spaces += 1;
         },
 
-        submitOrder() {
+        checkout() {
           if (!this.canCheckout) return;
 
           this.cart = [];
