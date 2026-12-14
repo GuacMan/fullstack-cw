@@ -19,9 +19,11 @@
       </button>
     </header>
 
+
     <main>
       <section v-if="!showCart">
         <h2>Available lessons</h2>
+
 
         <p>
           <label for="sort-type">Sort by:</label>
@@ -33,12 +35,14 @@
             <option value="spaces">Spaces</option>
           </select>
 
+
           <label for="sort-order">Order:</label>
           <select id="sort-order" v-model="ascending">
             <option v-bind:value="true">Ascending</option>
             <option v-bind:value="false">Descending</option>
           </select>
         </p>
+
 
         <article v-for="lesson in sortedLessons" v-bind:key="lesson.id">
           <h3>
@@ -50,6 +54,7 @@
           <p>Price: AED {{ lesson.price }}</p>
           <p>Spaces left: {{ lesson.spaces }}</p>
 
+
           <button type="button"
                   v-on:click="addToCart(lesson)"
                   v-bind:disabled="!canAddToCart(lesson)">
@@ -58,10 +63,12 @@
         </article>
       </section>
 
+
       <section v-else>
         <h2>Shopping cart</h2>
         <p>Spaces in your cart: {{ cart.length }}</p>
         <p v-if="cart.length === 0">Your cart is empty.</p>
+
 
         <ul v-else>
           <li v-for="lesson in cartLessons" v-bind:key="lesson.id">
@@ -74,6 +81,7 @@
           </li>
         </ul>
 
+
         <form v-on:submit.prevent="checkout">
           <p>
             <label for="customer-name">Name</label>
@@ -82,6 +90,8 @@
                    v-model.trim="order.name"
                    autocomplete="name">
           </p>
+          <p v-if="order.name && !validName">Name can only contain letters.</p>
+
 
           <p>
             <label for="customer-phone">Phone</label>
@@ -90,6 +100,8 @@
                    v-model.trim="order.phone"
                    autocomplete="tel">
           </p>
+          <p v-if="order.phone && !validPhone">Phone can only contain numbers.</p>
+
 
           <button type="submit" v-bind:disabled="!canCheckout">
             Checkout
@@ -99,9 +111,14 @@
     </main>
   </div>
 
+
   <script>
+    const API_URL = 'http://localhost:3000';
+
+
     new Vue({
       el: '#app',
+
 
       data: {
         showCart: false,
@@ -115,14 +132,17 @@
         lessons: []
       },
 
+
       created() {
         this.fetchData();
       },
+
 
       computed: {
         sortedLessons() {
           const sorted = this.lessons.slice();
           const field = this.sortType;
+
 
           sorted.sort((a, b) => {
             if (a[field] < b[field]) return -1;
@@ -130,62 +150,114 @@
             return 0;
           });
 
+
           if (!this.ascending) {
             sorted.reverse();
           }
 
+
           return sorted;
         },
+
 
         cartLessons() {
           return this.lessons.filter(lesson => this.countInCart(lesson.id) > 0);
         },
 
+
+        validName() {
+          return /^[A-Za-z ]+$/.test(this.order.name);
+        },
+
+
+        validPhone() {
+          return /^[0-9]+$/.test(this.order.phone);
+        },
+
+
         canCheckout() {
           return this.cart.length > 0 &&
-                 this.order.name.length > 0 &&
-                 this.order.phone.length > 0;
+                 this.validName &&
+                 this.validPhone;
         }
       },
 
+
       methods: {
         async fetchData() {
-          const response = await fetch('http://localhost:3000/lessons');
+          const response = await fetch(API_URL + '/lessons');
           this.lessons = await response.json();
         },
+
 
         canAddToCart(lesson) {
           return lesson.spaces > 0;
         },
 
+
         addToCart(lesson) {
           if (!this.canAddToCart(lesson)) return;
+
 
           this.cart.push(lesson.id);
           lesson.spaces -= 1;
         },
 
+
         countInCart(lessonId) {
           return this.cart.filter(id => id === lessonId).length;
         },
+
 
         removeFromCart(lesson) {
           const index = this.cart.indexOf(lesson.id);
           if (index === -1) return;
 
+
           this.cart.splice(index, 1);
           lesson.spaces += 1;
         },
 
-        checkout() {
+
+        async checkout() {
           if (!this.canCheckout) return;
 
-          this.cart = [];
-          this.order.name = '';
-          this.order.phone = '';
-          this.showCart = false;
 
-          alert('Order confirmed!');
+          const newOrder = {
+            name: this.order.name,
+            phone: this.order.phone,
+            lessonIDs: this.cart.slice(),
+            spaces: this.cart.length
+          };
+
+
+          try {
+            await fetch(API_URL + '/orders', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(newOrder)
+            });
+
+
+            for (const lesson of this.cartLessons) {
+              await fetch(API_URL + '/lessons/' + lesson._id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ spaces: lesson.spaces })
+              });
+            }
+
+
+            this.cart = [];
+            this.order.name = '';
+            this.order.phone = '';
+            this.showCart = false;
+
+
+            alert('Order confirmed!');
+          } catch (err) {
+            alert('Your order could not be submitted your order.:c )');
+          }
         }
       }
     });
